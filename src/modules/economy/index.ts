@@ -42,8 +42,8 @@ function buildData(): SlashCommandBuilder {
 			.addUserOption((o) => o.setName("user").setDescription("User (defaults to you)")),
 	);
 	cmd.addSubcommand((s) => s.setName("daily").setDescription("Claim your daily reward"));
-	cmd.addSubcommand((s) => s.setName("work").setDescription("Work for coins"));
-	cmd.addSubcommand((s) => s.setName("beg").setDescription("Beg for spare coins"));
+	cmd.addSubcommand((s) => s.setName("work").setDescription("Work for Nutz"));
+	cmd.addSubcommand((s) => s.setName("beg").setDescription("Beg for spare Nutz"));
 	cmd.addSubcommand((s) => s.setName("crime").setDescription("Commit a crime for a risky payout"));
 	cmd.addSubcommand((s) =>
 		s
@@ -63,7 +63,7 @@ function buildData(): SlashCommandBuilder {
 	cmd.addSubcommand((s) =>
 		s
 			.setName("deposit")
-			.setDescription("Deposit coins into the bank")
+			.setDescription("Deposit Nutz into the bank")
 			.addIntegerOption((o) =>
 				o.setName("amount").setDescription("Amount").setRequired(true).setMinValue(1),
 			),
@@ -71,7 +71,7 @@ function buildData(): SlashCommandBuilder {
 	cmd.addSubcommand((s) =>
 		s
 			.setName("withdraw")
-			.setDescription("Withdraw coins from the bank")
+			.setDescription("Withdraw Nutz from the bank")
 			.addIntegerOption((o) =>
 				o.setName("amount").setDescription("Amount").setRequired(true).setMinValue(1),
 			),
@@ -79,7 +79,7 @@ function buildData(): SlashCommandBuilder {
 	cmd.addSubcommand((s) =>
 		s
 			.setName("gamble")
-			.setDescription("Gamble coins on a coin flip")
+			.setDescription("Gamble Nutz on a coin flip")
 			.addIntegerOption((o) =>
 				o.setName("amount").setDescription("Bet").setRequired(true).setMinValue(1),
 			),
@@ -113,7 +113,7 @@ function buildData(): SlashCommandBuilder {
 			.setDescription("Add or update a shop item (Manage Server)")
 			.addStringOption((o) => o.setName("name").setDescription("Item name").setRequired(true))
 			.addIntegerOption((o) =>
-				o.setName("price").setDescription("Price in coins").setRequired(true).setMinValue(1),
+				o.setName("price").setDescription("Price in Nutz").setRequired(true).setMinValue(1),
 			)
 			.addStringOption((o) => o.setName("description").setDescription("Short description"))
 			.addRoleOption((o) =>
@@ -409,9 +409,9 @@ const economy: BotModule = {
 		withdraw: "🏦 Withdrew {amount} from your bank.",
 		"gamble.win": "🎉 You won {amount}!",
 		"gamble.lose": "💥 You lost {amount}.",
-		insufficient: "You don't have enough coins for that.",
+		insufficient: "You don't have enough Nutz for that.",
 		"leaderboard.title": "# 🏆 Richest members",
-		"leaderboard.empty": "No one has any coins yet.",
+		"leaderboard.empty": "No one has any Nutz yet.",
 		"shop.title": "# 🛒 Shop",
 		"shop.empty": "The shop is empty. Staff can add items with `/economy additem`.",
 		"shop.notFound": "No shop item with that name.",
