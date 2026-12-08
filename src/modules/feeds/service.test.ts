@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { extractYouTubeChannelId, parseGenericFeed, parseYouTubeFeed } from "./service.ts";
+import { extractYouTubeChannelId, parseGenericFeed, parseYouTubeFeed, parseYouTubeLivePage } from "./service.ts";
 
 test("parseYouTubeFeed extracts the newest video", () => {
 	const xml = `<feed><entry><yt:videoId>abc123</yt:videoId><title>Cool Video</title></entry><entry><yt:videoId>old</yt:videoId><title>Old</title></entry></feed>`;
@@ -44,4 +44,23 @@ test("extractYouTubeChannelId finds the UC id in ids and URLs", () => {
 		"UC1234567890abcdefghijkl",
 	);
 	assert.equal(extractYouTubeChannelId("https://youtube.com/@somehandle"), null);
+});
+
+
+test("parseYouTubeLivePage accepts an active livestream", () => {
+	const html = '<script>var ytInitialPlayerResponse = {"videoDetails":{"videoId":"live1234567","title":"Playing live","isLive":true,"isLiveContent":true}};</script>';
+	assert.deepEqual(parseYouTubeLivePage(html), {
+		videoId: "live1234567",
+		title: "Playing live",
+		url: "https://www.youtube.com/watch?v=live1234567",
+	});
+});
+
+test("parseYouTubeLivePage ignores archived livestream replays", () => {
+	const html = '<script>var ytInitialPlayerResponse = {"videoDetails":{"videoId":"replay12345","title":"Old stream","isLive":false,"isLiveContent":true}};</script>';
+	assert.equal(parseYouTubeLivePage(html), null);
+});
+
+test("parseYouTubeLivePage ignores pages without a player response", () => {
+	assert.equal(parseYouTubeLivePage("<html>Channel is offline</html>"), null);
 });
