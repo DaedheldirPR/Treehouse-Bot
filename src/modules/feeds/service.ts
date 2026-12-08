@@ -122,6 +122,50 @@ async function fetchLatestYouTube(channelId: string): Promise<YouTubeVideo | nul
 	}
 }
 
+export function parseYouTubeLivePage(html: string): YouTubeVideo | null {
+	const markerIndex = html.indexOf("ytInitialPlayerResponse");
+	if (markerIndex < 0) return null;
+	const start = html.indexOf("{", markerIndex);
+	if (start < 0) return null;
+	let depth = 0, inString = false, escaped = false, end = -1;
+	for (let i = start; i < html.length; i++) {
+		const char = html[i];
+		if (inString) {
+			if (escaped) escaped = false;
+			else if (char === "\\") escaped = true;
+			else if (char === '"') inString = false;
+			continue;
+		}
+		if (char === '"') inString = true;
+		else if (char === "{") depth++;
+		else if (char === "}" && --depth === 0) { end = i + 1; break; }
+	}
+	if (end < 0) return null;
+	try {
+		const response = JSON.parse(html.slice(start, end)) as {
+			videoDetails?: { videoId?: string; title?: string; isLive?: boolean };
+		};
+		const details = response.videoDetails;
+		if (details?.isLive !== true || !details.videoId) return null;
+		return {
+			videoId: details.videoId,
+			title: details.title?.trim() || "Live stream",
+			url: "https://www.youtube.com/watch?v=" + details.videoId,
+		};
+	} catch { return null; }
+}
+
+/** Poll YouTube's public /live page; this does not use the Data API. */
+async function fetchLatestYouTubeLive(channelId: string): Promise<YouTubeVideo | null> {
+	const res = await fetch("https://www.youtube.com/channel/" + channelId + "/live", {
+		headers: { "User-Agent": "Mozilla/5.0 (compatible; Rostra/1.0)" },
+		signal: AbortSignal.timeout(7000),
+	});
+	if (!res.ok) throw new Error("YouTube live page returned HTTP " + res.status);
+	return parseYouTubeLivePage(await res.text());
+}
+
+
 // ── Twitch (Helix, needs app credentials) ────────────────────────────────────
 
 export function twitchConfigured(): boolean {
@@ -289,16 +333,24 @@ export async function pollAllFeeds(): Promise<void> {
 	for (const sub of subs) {
 		try {
 			if (sub.type === "youtube") {
+				// Upload and live state are tracked independently.
 				const latest = await fetchLatestYouTube(sub.sourceId);
-				if (!latest) continue;
-				if (sub.lastItemId === null) {
-					await setLastItem(sub.id, latest.videoId); // seed without spamming history
-				} else if (latest.videoId !== sub.lastItemId) {
-					await post(
-						sub.channelId,
-						`${mentionText(sub.mention)}**${sub.sourceName ?? "A channel"}** posted a new video: ${latest.title}\n${latest.url}`,
-					);
-					await setLastItem(sub.id, latest.videoId);
+				if (latest) {
+					if (sub.lastItemId === null) await setLastItem(sub.id, latest.videoId);
+					else if (latest.videoId !== sub.lastItemId) {
+						await post(sub.channelId, mentionText(sub.mention) + "**" + (sub.sourceName ?? "A channel") + "** posted a new video: " + latest.title + "\n" + latest.url);
+						await setLastItem(sub.id, latest.videoId);
+					}
+				}
+				// Offline is a valid null result; request failures throw and preserve state.
+				const live = await fetchLatestYouTubeLive(sub.sourceId);
+				if (live) {
+					if (live.videoId !== sub.lastLiveId) {
+						await post(sub.channelId, mentionText(sub.mention) + "🔴 **" + (sub.sourceName ?? "A channel") + " is now LIVE:** " + live.title + "\n" + live.url);
+						await getPrisma().feedSubscription.updateMany({ where: { id: sub.id }, data: { lastLiveId: live.videoId } });
+					}
+				} else if (sub.lastLiveId !== null) {
+					await getPrisma().feedSubscription.updateMany({ where: { id: sub.id }, data: { lastLiveId: null } });
 				}
 			} else if (sub.type === "reddit" || sub.type === "rss") {
 				const url = sub.type === "reddit" ? redditFeedUrl(sub.sourceId) : sub.sourceId;

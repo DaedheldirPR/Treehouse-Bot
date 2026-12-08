@@ -811,7 +811,8 @@ model FeedSubscription {
   type       String // "youtube" | "twitch"
   sourceId   String // YouTube channel id (UC...) or Twitch login
   sourceName String?
-  lastItemId String? // last video id / last live stream id seen
+  lastItemId String? // last uploaded YouTube video id seen
+  lastLiveId String? // last active YouTube livestream id seen
   mention    String? // role id, "everyone", or null
   createdAt  DateTime @default(now())
 
