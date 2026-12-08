@@ -419,7 +419,7 @@ const economy: BotModule = {
 		"shop.bought": "🛍️ You bought **{item}** for {spent}.",
 		"shop.boughtRole": "🎉 You bought the {role} role for {spent}.",
 		"shop.roleFailed":
-			"I took the coins back - I could not assign that role (check my permissions).",
+			"I refunded your Nutz - I could not assign that role (check my permissions).",
 		"shop.added": "✅ Shop item **{name}** set at {price}.",
 		"shop.removed": "🗑️ Removed **{name}** from the shop.",
 		"inv.title": "# 🎒 {user}'s inventory",
