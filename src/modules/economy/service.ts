@@ -5,7 +5,7 @@ import { getLogger } from "@/services/logger.ts";
 
 const log = getLogger("economy");
 
-export const CURRENCY = "🪙";
+export const CURRENCY = "🌰 Nutz";
 export const MAX_BALANCE = 1_000_000_000;
 
 export const COOLDOWNS = {
@@ -15,7 +15,7 @@ export const COOLDOWNS = {
 	rob: 2 * 60 * 60 * 1000,
 } as const;
 
-/** Format an integer amount with the currency symbol and thousands separators. */
+/** Format an integer amount in Nutz with thousands separators. */
 export function formatCoins(amount: number): string {
 	return `${CURRENCY} ${amount.toLocaleString("en-US")}`;
 }
