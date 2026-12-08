@@ -6,8 +6,8 @@ status: stable
 
 ## what this is
 
-A per-server virtual economy: members earn coins (daily reward, working, crime, robbing, begging), keep
-them in a wallet or bank, pay each other, gamble, compete on a richest-members leaderboard, and spend coins
+A per-server virtual economy: members earn Nutz (daily reward, working, crime, robbing, begging), keep
+them in a wallet or bank, pay each other, gamble, compete on a richest-members leaderboard, and spend Nutz
 in a staff-defined **shop** (consumable items and buyable roles).
 
 ## technical map
@@ -32,7 +32,7 @@ Server).
 **exports (shop.ts)**
 - catalog: `listShop`, `getItem`, `upsertItem`, `removeItem`
 - inventory: `getInventory`, `consumeItem`
-- purchase: pure `evaluatePurchase(item, wallet, qty)` (tested), `buyItem` (deducts coins, decrements
+- purchase: pure `evaluatePurchase(item, wallet, qty)` (tested), `buyItem` (deducts Nutz, decrements
   stock, adds to inventory), `refundPurchase` (undo when a role grant fails)
 
 ## gotchas
