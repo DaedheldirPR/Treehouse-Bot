@@ -5,7 +5,7 @@ import { getLogger } from "@/services/logger.ts";
 
 const log = getLogger("economy");
 
-export const CURRENCY = "🪙";
+export const CURRENCY = "🥜";
 export const MAX_BALANCE = 1_000_000_000;
 
 export const COOLDOWNS = {
